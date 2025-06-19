@@ -1,4 +1,9 @@
 ## **Project Documentation Outline: Gmail Email Classification & Cleanup Workflow (Simplified)**
+### 🔁 n8n Workflow Overview  
+![n8n Workflow](https://github.com/GabrielPower1969/EmailClassificationAndCleanupWorkflow/blob/main/Gabriel_n8nFlow.png)
+
+### 📊 Log Output Sample  
+![Google Sheets Log](https://github.com/GabrielPower1969/EmailClassificationAndCleanupWorkflow/blob/main/CLEAN_MAIL_v0_1.json)
 
 ### 1. Introduction
 * **1.1 Project Objectives:** Automate Gmail email classification (Advertisement/Spam/Ignore), label management, and old email cleanup.
