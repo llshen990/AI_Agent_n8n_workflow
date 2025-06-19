@@ -1,0 +1,803 @@
+{
+  "name": "CLEAN_MAIL-v0.1",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -40,
+        100
+      ],
+      "id": "dbecb54e-f16d-4d82-a53c-0aee1b83df8c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "labelIds": [
+            "Label_7064127977640629962"
+          ],
+          "receivedBefore": "={{$now.minus(25,'days').format('yyyy-MM-dd') }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        250
+      ],
+      "id": "4a584268-2b40-4253-9083-e8c0ce2f2589",
+      "name": "spam",
+      "webhookId": "8a936182-35b0-41dd-bae5-5b20813c8061",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "labelIds": [
+            "Label_9111149823176240945"
+          ],
+          "receivedBefore": "={{$now.minus(25,'days').format('yyyy-MM-dd') }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        -100
+      ],
+      "id": "3a7c143d-df45-4afa-ad46-0ba8248b1918",
+      "name": "ad",
+      "webhookId": "ca482420-a42b-4e97-8107-bdffef3e2180",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1720,
+        -200
+      ],
+      "id": "71f8f4bf-c09d-4a03-b9c6-23444d15682a",
+      "name": "Gmail",
+      "webhookId": "ab3d8826-3070-4870-9be1-56f42b62e08c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY",
+          "mode": "list",
+          "cachedResultName": "Deletion_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Deletion_Timestamp": "={{ $now }}",
+            "Original_Received_Date": "={{ $json.internalDate.toDateTime('ms')}}",
+            "Sender": "={{ $json.From }}",
+            "Subject": "={{ $json.Subject }}",
+            "Email_ID": "={{ $json.id }}",
+            "Label": "AD"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Deletion_Timestamp",
+              "displayName": "Deletion_Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Original_Received_Date",
+              "displayName": "Original_Received_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Label",
+              "displayName": "Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_ID",
+              "displayName": "Email_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1720,
+        0
+      ],
+      "id": "9153a76b-64f1-435f-a06b-d008574cd5a8",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b1H2vZ80JJvAawiO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY",
+          "mode": "list",
+          "cachedResultName": "Deletion_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qeZ-Po9mfF1KK0nVdT1654tU6BiDA2yUdiGIvnKyKuY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Deletion_Timestamp": "={{ $now }}",
+            "Original_Received_Date": "={{ $json.internalDate.toDateTime('ms')}}",
+            "Sender": "={{ $json.From }}",
+            "Subject": "={{ $json.Subject }}",
+            "Email_ID": "={{ $json.id }}",
+            "Label": "SPAM"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Deletion_Timestamp",
+              "displayName": "Deletion_Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Original_Received_Date",
+              "displayName": "Original_Received_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Label",
+              "displayName": "Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_ID",
+              "displayName": "Email_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1500,
+        350
+      ],
+      "id": "9f98513e-336a-44ce-b9eb-608a15fe5ad9",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "b1H2vZ80JJvAawiO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1500,
+        150
+      ],
+      "id": "80f44028-57ad-4c07-8ce3-85d7f2577c6a",
+      "name": "Gmail1",
+      "webhookId": "a9311d49-b5d1-4b2f-ac09-fde0f6c6bafa",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        -100
+      ],
+      "id": "1ddf4d74-c9a2-406d-8d12-a5f8862b7d1c",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pq2nWACTrSggamle",
+          "mode": "list",
+          "cachedResultName": "llm-checker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        -25
+      ],
+      "id": "a60a3f87-d4a5-4227-a87c-75aac3a64873",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c57b95c-927d-4bef-a28f-bf88df49f45a",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 0.8,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        -100
+      ],
+      "id": "50e707f0-f83e-4243-b2fb-0bd2597e76c3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pq2nWACTrSggamle",
+          "mode": "list",
+          "cachedResultName": "llm-checker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        325
+      ],
+      "id": "028eb2b7-7f3b-491b-b536-e691224e3b4e",
+      "name": "Execute Workflow1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c57b95c-927d-4bef-a28f-bf88df49f45a",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 0.8,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        250
+      ],
+      "id": "a264abe4-544c-4f3b-b2a0-d629175ec1ff",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c00199-b448-4d35-a4cb-8cc677d92020",
+              "name": "idx_msg",
+              "value": "={{$itemIndex}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        -100
+      ],
+      "id": "03003c3a-fa97-4a2b-a14b-693332786495",
+      "name": "idx"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73248011-4428-4883-9cc4-4120dec2d0ef",
+              "name": "idx_after_check",
+              "value": "={{ $itemIndex }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        -25
+      ],
+      "id": "812b415c-0ff4-4acb-938d-3bcab78245f8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "idx_msg",
+              "field2": "idx_after_check"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1060,
+        -100
+      ],
+      "id": "53e64284-218b-479c-988e-84e5ff4ca172",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c00199-b448-4d35-a4cb-8cc677d92020",
+              "name": "idx_msg",
+              "value": "={{$itemIndex}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        250
+      ],
+      "id": "801c0554-ad28-4894-8843-aedff68bd8ad",
+      "name": "idx1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73248011-4428-4883-9cc4-4120dec2d0ef",
+              "name": "idx_after_check",
+              "value": "={{ $itemIndex }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        325
+      ],
+      "id": "1fbabf33-103e-487f-bdc3-4cec28f0c01e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "idx_msg",
+              "field2": "idx_after_check"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1060,
+        250
+      ],
+      "id": "c09564f9-7397-4846-bda5-b13cf0c821ea",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "ad",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ad": {
+      "main": [
+        [
+          {
+            "node": "idx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "spam": {
+      "main": [
+        [
+          {
+            "node": "idx1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Gmail1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "idx": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "idx1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Workflow1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "531c21c0-a9b0-45c9-8d28-a0ef2155d110",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f547090c85e45bac17974198775e6ae17b88043b300823e02e365f0729984251"
+  },
+  "id": "1Q83kjqtuoYY2mjx",
+  "tags": []
+}

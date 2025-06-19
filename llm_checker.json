@@ -1,0 +1,151 @@
+{
+  "name": "llm-checker",
+  "nodes": [
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        -60
+      ],
+      "id": "dd55304f-2655-4327-bf81-dabc0ba04daa",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        355
+      ],
+      "id": "1b10ab9f-97b2-4249-b446-445ae366e868",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8hkQXBFipMuBBnKy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Advertisement\",\n  \"confidence\": 0.95,\n  \"reason\": \"The email promotes a seasonal sale from an online store and includes a discount code.\",\n  \"subject\": \"Summer Flash Sale - Up to 50% Off All Items!\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -116,
+        160
+      ],
+      "id": "85ffa580-bc73-4e48-8c45-0f61e1a248d6",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8ad8d6c-b90a-41d3-b047-c079728132fb",
+              "name": "chatInput",
+              "value": "=Please analyze the email below and classify it into one of the following three categories:\n\n- \"Advertisement\": A promotional or marketing message from a brand, usually with unsubscribe options.\n- \"Spam\": Unsolicited, disruptive, or potentially fraudulent email, including phishing or scam content.\n- \"Ignore\": Personal communication, system notification, or other emails not needing action.\n\nReturn a *valid JSON object* with three keys:\n- \"category\": Must be one of \"Advertisement\", \"Spam\", or \"Ignore\".\n- \"reason\": A brief explanation (1 sentence) for why it was classified as such.\n- \"confidence\": A float number between 0.0 and 1.0 (e.g., 0.95), indicating the model's certainty for the classification, where 1.0 is highest confidence.\n\nHere's the email content to analyze:\n\n---\nFrom: {{ $json.From }}\nSubject: {{ $json.Subject }}\nSnippet: {{ $json.snippet }}\n---\n\nExample JSON output:\n```json\n{\n  \"category\": \"Advertisement\",\n  \"reason\": \"The email promotes a seasonal sale from an online store and includes a discount code.\",\n  \"confidence\": 0.95\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -420,
+        -60
+      ],
+      "id": "e763d16a-a317-4bde-9950-64835ab78481",
+      "name": "Prompt"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -640,
+        -60
+      ],
+      "id": "a9eb8f62-c4f7-449b-a67a-e02197144e13",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bc755100-c2ca-4eac-9bde-6005fea0f137",
+  "meta": {
+    "instanceId": "f547090c85e45bac17974198775e6ae17b88043b300823e02e365f0729984251"
+  },
+  "id": "pq2nWACTrSggamle",
+  "tags": []
+}

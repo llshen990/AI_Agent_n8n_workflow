@@ -1,0 +1,520 @@
+{
+  "name": "gmail-spam-ad-checke-v0.3",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -965
+      ],
+      "id": "0072c195-420f-41f5-8e94-7270e1f4c2fe",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "receivedAfter": "={{ $now.minus(90,'days').format('yyyy-MM-dd')}}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -180,
+        -965
+      ],
+      "id": "0616a559-39fe-458e-909a-76ca4cf74dc4",
+      "name": "Gmail",
+      "webhookId": "e7f58d14-173c-4234-977c-74dcd5e2dbd0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        -332.5
+      ],
+      "id": "4333a1f4-a8fa-4ed0-9c6c-8d290e7cb7e0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -92,
+        82.5
+      ],
+      "id": "99ec9b51-a5cf-4269-8ca3-8b9e9ee6d796",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8hkQXBFipMuBBnKy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Advertisement\",\n  \"confidence\": 0.95,\n  \"reason\": \"The email promotes a seasonal sale from an online store and includes a discount code.\",\n  \"subject\": \"Summer Flash Sale - Up to 50% Off All Items!\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -96,
+        -112.5
+      ],
+      "id": "cf7544cb-f029-4494-bf6b-fe97fe7e82e3",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8ad8d6c-b90a-41d3-b047-c079728132fb",
+              "name": "chatInput",
+              "value": "=Please analyze the email below and classify it into one of the following three categories:\n\n- \"Advertisement\": A promotional or marketing message from a brand, usually with unsubscribe options.\n- \"Spam\": Unsolicited, disruptive, or potentially fraudulent email, including phishing or scam content.\n- \"Ignore\": Personal communication, system notification, or other emails not needing action.\n\nReturn a *valid JSON object* with three keys:\n- \"category\": Must be one of \"Advertisement\", \"Spam\", or \"Ignore\".\n- \"reason\": A brief explanation (1 sentence) for why it was classified as such.\n- \"confidence\": A float number between 0.0 and 1.0 (e.g., 0.95), indicating the model's certainty for the classification, where 1.0 is highest confidence.\n\nHere's the email content to analyze:\n\n---\nFrom: {{ $json.From }}\nSubject: {{ $json.Subject }}\nSnippet: {{ $json.snippet }}\n---\n\nExample JSON output:\n```json\n{\n  \"category\": \"Advertisement\",\n  \"reason\": \"The email promotes a seasonal sale from an online store and includes a discount code.\",\n  \"confidence\": 0.95\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -400,
+        -332.5
+      ],
+      "id": "747cf259-f55d-4586-84ba-034ab5750d62",
+      "name": "Prompt"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4be10a58-eefb-4c57-a1cf-970bea04f77e",
+              "leftValue": "={{ $json.output.category }}",
+              "rightValue": "Advertisement",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        -1065
+      ],
+      "id": "baf76b42-df7c-4e4a-9736-d04da16cbe40",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_9111149823176240945"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        -1140
+      ],
+      "id": "4eff6126-8aee-40c2-b5ae-20f82a8aac2b",
+      "name": "Gmail1",
+      "webhookId": "2a110915-bf86-45f2-b973-e8035ff4dfe5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73248011-4428-4883-9cc4-4120dec2d0ef",
+              "name": "idx_after_check",
+              "value": "={{ $itemIndex }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        -965
+      ],
+      "id": "96019c7c-9362-4745-ae26-adb688b2508f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "idx_msg",
+              "field2": "idx_after_check"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1140,
+        -1140
+      ],
+      "id": "794868b8-76da-4699-9e6b-3fb548d70f19",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4be10a58-eefb-4c57-a1cf-970bea04f77e",
+              "leftValue": "={{ $json.output.category }}",
+              "rightValue": "Spam",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        -865
+      ],
+      "id": "e45bed44-7bee-413c-95d0-e3cea18fc176",
+      "name": "SPAM"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "idx_msg",
+              "field2": "idx_after_check"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1140,
+        -790
+      ],
+      "id": "288ec7ea-66f0-4638-b724-2970a6b06ce6",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_7064127977640629962"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        -790
+      ],
+      "id": "0eaa5b7f-d73c-4a91-936d-ee0e246bdbc3",
+      "name": "Gmail3",
+      "webhookId": "5e8518d0-590e-4e75-9b83-c4b0c94683a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ps5waY1vmO8siVn9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pq2nWACTrSggamle",
+          "mode": "list",
+          "cachedResultName": "llm-checker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -965
+      ],
+      "id": "b3a507d9-6828-4d81-9830-200a005cfa24",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c00199-b448-4d35-a4cb-8cc677d92020",
+              "name": "idx_msg",
+              "value": "={{$itemIndex}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        40,
+        -960
+      ],
+      "id": "13709056-e88d-4d29-bc71-b9c6260dca02",
+      "name": "idx"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "idx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SPAM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Gmail1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SPAM": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Gmail3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "idx": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dd2d6047-f0ca-4f7c-a071-32c48236e7b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f547090c85e45bac17974198775e6ae17b88043b300823e02e365f0729984251"
+  },
+  "id": "I7PrC6ciuj3W9j8r",
+  "tags": []
+}
